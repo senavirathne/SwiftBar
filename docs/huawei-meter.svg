@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Huawei Meter for SwiftBar</title>
+  <desc id="desc">Illustration of a Mac menu bar showing 12.4 Mbps down, 1.0 Mbps up and 1.23 GB used. The open menu breaks usage down by direction, day and month.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.87" y2="0.65">
+      <stop stop-color="#08172f"/>
+      <stop offset=".49" stop-color="#103661"/>
+      <stop offset=".8" stop-color="#2082a0"/>
+      <stop offset="1" stop-color="#65d7c1"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".61" cy=".74" r=".34">
+      <stop stop-color="#fff1b8" stop-opacity=".95"/>
+      <stop offset=".42" stop-color="#7ff3d6" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#57eadc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="peaks" x2="0.94" y2=".2">
+      <stop stop-color="#0d2954"/>
+      <stop offset=".65" stop-color="#3786a5"/>
+      <stop offset="1" stop-color="#3f97a4"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="1" y2=".1">
+      <stop stop-color="#0e2047"/>
+      <stop offset=".8" stop-color="#145579"/>
+      <stop offset="1" stop-color="#217988"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".9" y2="0">
+      <stop stop-color="#051430"/>
+      <stop offset="1" stop-color="#0c3258"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".22" y2="1">
+      <stop stop-color="#14253d"/>
+      <stop offset="1" stop-color="#1c3448"/>
+    </linearGradient>
+    <linearGradient id="accent" x2=".72" y2="1">
+      <stop stop-color="#94fce0"/>
+      <stop offset="1" stop-color="#4ce0cd"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="1" y2="0">
+      <stop stop-color="#03132e" stop-opacity=".18"/>
+      <stop offset=".4" stop-color="#03132e" stop-opacity=".23"/>
+      <stop offset=".54" stop-color="#03132e" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="edge"><rect width="1200" height="500" rx="24"/></clipPath>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+
+  <g clip-path="url(#edge)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect width="1200" height="500" fill="url(#sky)"/>
+    <rect width="1200" height="500" fill="url(#light)"/>
+    <g fill="#ccfff6">
+      <circle cx="562" cy="107" r="1.7" opacity=".72"/>
+      <circle cx="591" cy="158" r="1.1" opacity=".7"/>
+      <circle cx="686" cy="95" r="1.3" opacity=".65"/>
+      <circle cx="462" cy="135" r="1" opacity=".6"/>
+      <circle cx="653" cy="221" r="1.7" opacity=".65"/>
+      <circle cx="316" cy="85" r="1.3" opacity=".5"/>
+      <circle cx="184" cy="102" r="1" opacity=".5"/>
+      <circle cx="1135" cy="155" r="1.5" opacity=".65"/>
+    </g>
+    <circle cx="661" cy="315" r="42" fill="#fff5c9"/>
+    <path fill="url(#peaks)" d="M0 356 130 369 221 360 293 379 413 346 476 356 564 306 596 321 621 314 641 325 702 282 759 303 837 272 1010 311 1117 251 1161 262 1200 230V500H0Z"/>
+    <path fill="#83ced0" opacity=".43" d="m564 306 32 15 25-7 20 11-14 11-31-7-11 2-32-12zM702 282l57 21-23 25-22-14-22-1 10-5-11-9z"/>
+    <path fill="url(#ridge)" d="M0 344Q99 335 184 370L286 400 365 388 426 398 533 366 585 368 699 319 768 337 899 297 1039 371 1120 317 1200 292V500H0Z"/>
+    <path fill="#113961" d="m0 361 99 21 57 17 47 2 114 32 100-25 66 22 49-11 70-3 98-43 65 10 72-46 247 38 116-22v147H0Z"/>
+    <path fill="url(#front)" d="M0 380 92 390 217 431 358 464 435 466 530 445 641 436 710 417 831 401 954 432 1117 405 1200 371V500H0Z"/>
+
+    <rect width="1200" height="500" fill="url(#shade)"/>
+
+    <!-- An illustrative desktop strip and the selected status item -->
+    <rect width="1200" height="54" fill="#071429" opacity=".84"/>
+    <path d="M0 54H1200" stroke="#fff" stroke-opacity=".14"/>
+    <g fill="#f3f9ff" font-size="19">
+      <text x="38" y="34" font-weight="700">Finder</text>
+      <text x="126" y="34">File</text>
+      <text x="188" y="34">Edit</text>
+      <text x="252" y="34">View</text>
+      <text x="332" y="34">Go</text>
+    </g>
+    <rect x="758" y="7" width="297" height="40" rx="10" fill="#d2fff7" opacity=".18"/>
+    <text x="906" y="34" text-anchor="middle" fill="#fff" font-size="21" font-weight="600" xml:space="preserve">↓12.4  ↑1.0 Mbps  ·  1.23 GB</text>
+    <g fill="none" stroke="#f1fbff" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="3" d="M1076 22q14-12 28 0m-23 5q9-8 18 0m-13 5q4-4 8 0"/>
+      <circle cx="1090" cy="36" r="1.2" fill="#fff"/>
+      <rect x="1127" y="18" width="34" height="18" rx="5" stroke-width="1.8"/>
+      <rect x="1130.5" y="21.5" width="23" height="11" rx="2" fill="#f1fbff" stroke="none"/>
+      <path stroke-width="2.5" d="M1165 25v4"/>
+    </g>
+
+    <!-- Product signature -->
+    <rect x="70" y="126" width="53" height="53" rx="15" fill="url(#accent)"/>
+    <path d="M88 140v24m-7-7 7 7 7-7m10 8v-24m-7 7 7-7 7 7" stroke="#0b2741" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="141" y="159" fill="#affcec" font-size="18" font-weight="700" letter-spacing="3.4">SWIFTBAR  /  macOS</text>
+    <text x="65" y="263" fill="#fff" font-size="76" letter-spacing="-2.9" font-weight="700">Huawei Meter</text>
+    <g fill="#f1f7ff" font-size="32" letter-spacing="-.7">
+      <text x="70" y="316">Live speeds and data usage,</text>
+      <text x="70" y="357">right in your Mac menu bar.</text>
+    </g>
+
+    <!-- Example counters, formatted to match HuaweiMeter.sh -->
+    <rect x="725" y="77" width="363" height="391" rx="21" fill="#020d21" opacity=".42" filter="url(#blur)"/>
+    <rect x="725" y="63" width="363" height="391" rx="19" fill="url(#glass)" fill-opacity=".97" stroke="#f5ffff" stroke-opacity=".38" stroke-width="1.5"/>
+    <g fill="#eff8ff" font-size="21">
+      <text x="751" y="103" font-weight="600">Huawei  ·  HiLink</text>
+      <path d="M741 120H1072M741 215H1072M741 304H1072M741 394H1072" stroke="#badbff" stroke-opacity=".22"/>
+      <g fill="none" stroke="#81ebd6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M761 138v19m-7-7 7 7 7-7"/>
+        <path d="M761 196v-19m-7 7 7-7 7 7"/>
+      </g>
+      <text x="783" y="155">Download</text>
+      <text x="783" y="194">Upload</text>
+      <text x="1062" y="155" text-anchor="end">12.4 Mbps</text>
+      <text x="1062" y="194" text-anchor="end">1.0 Mbps</text>
+      <text x="751" y="251" font-weight="600">This connection  ·  1.23 GB</text>
+      <text x="751" y="281" font-size="17.5" fill="#c1d9eb">Received 1.20 GB  /  Sent 30.0 MB</text>
+      <text x="751" y="338">Today  ·  1.68 GB</text>
+      <text x="751" y="375">Modem month  ·  8.41 GB</text>
+      <circle cx="761" cy="424" r="10" stroke="#a8ede4" fill="none" stroke-width="2"/>
+      <path d="m756 429 3-7 7-3-3 7z" fill="#a8ede4"/>
+      <text x="783" y="431" font-size="19">Open modem  ·  192.168.8.1</text>
+    </g>
+  </g>
+</svg>
