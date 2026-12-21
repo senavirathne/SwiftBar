@@ -3,9 +3,13 @@
 </h1>
 
 <p align="center">
-  <strong><a href="https://raw.githubusercontent.com/senavirathne/SwiftBar/main/HuaweiMeter.sh">↓ Download HuaweiMeter.sh</a></strong>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/swiftbar/SwiftBar/releases/latest">Get SwiftBar</a>
+  <a href="https://github.com/swiftbar/SwiftBar/releases/download/v2.1.1/SwiftBar.v2.1.1.b597.zip"><img src="docs/download-swiftbar.svg" width="288" alt="Download SwiftBar 2.1.1 for macOS (build 597, ZIP)"></a>
+  &nbsp;
+  <a href="https://raw.githubusercontent.com/senavirathne/SwiftBar/main/HuaweiMeter.sh"><img src="docs/download-huawei-meter.svg" width="288" alt="Download HuaweiMeter.sh"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/swiftbar/SwiftBar/releases/latest">Latest SwiftBar release</a>
   &nbsp; · &nbsp;
   <a href="HuaweiMeter.sh">Review the script</a>
 </p>
@@ -18,7 +22,7 @@ The meter checks your modem about every two seconds. It runs locally with the to
 
 You’ll need **macOS 12 or later**, [SwiftBar](https://github.com/swiftbar/SwiftBar/releases/latest) and a Huawei HiLink modem with a local HTTP dashboard. Huawei Meter was designed for the **E3372h-320**. Available counters vary by firmware.
 
-1. **Find your plugin folder.** In SwiftBar, choose **Open Plugin Folder…**. Installing for the first time? Unzip SwiftBar, move it to Applications and open it. Choose an empty folder for plugins when prompted.
+1. **Find your plugin folder.** In SwiftBar, choose **Open Plugin Folder…**. Installing for the first time? [Download SwiftBar 2.1.1 (ZIP)](https://github.com/swiftbar/SwiftBar/releases/download/v2.1.1/SwiftBar.v2.1.1.b597.zip), unzip it, move it to Applications and open it. Choose an empty folder for plugins when prompted.
 2. **Add one file.** [Download HuaweiMeter.sh](https://raw.githubusercontent.com/senavirathne/SwiftBar/main/HuaweiMeter.sh) and move it into that folder. If your browser shows the script as text, use the [file page](HuaweiMeter.sh) and click **Download raw file**. Keep the `.sh` extension.
 3. **Check the meter.** Connect your modem and start a download. Watch **↓** change, then click the meter to see the breakdown. If the meter is missing, choose **Refresh All** in SwiftBar.
 
