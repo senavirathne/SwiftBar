@@ -1,8 +1,8 @@
 #!/bin/bash
 # <swiftbar.type>streamable</swiftbar.type>
 # <xbar.title>Huawei Meter</xbar.title>
-# <xbar.version>1.0</xbar.version>
-# <xbar.desc>Live download, upload and session usage from a Huawei HiLink modem.</xbar.desc>
+# <xbar.version>1.1.0</xbar.version>
+# <xbar.desc>Live speeds, connection times, data usage and monthly allowance from Huawei HiLink.</xbar.desc>
 # <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
 # <swiftbar.hideLastUpdated>true</swiftbar.hideLastUpdated>
 
@@ -50,25 +50,38 @@ guest_session() {
         END { if (c!="") print c,t }')
 }
 
-# HiLink returns simple XML. Allow only decimal counters into menu text.
-# A dash means a missing reading, distinct from a legitimate zero.
+# Return the four live readings first, followed by named optional fields.
+# Only known keys and validated numbers, dates and limits may reach SwiftBar.
 counters() {
     printf '%s\n' "$1" | awk -v kind="$2" -v RS='<' -F'>' '
         function get(k) { return (k in v) ? v[k] : "-" }
         $1=="response" { ok=1 }
         $1=="error" { bad=1 }
-        $1 ~ /^(CurrentDownload|CurrentUpload|CurrentDownloadRate|CurrentUploadRate|CurrentMonthDownload|CurrentMonthUpload|CurrentDayUsed|code)$/ {
+        {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2)
-            if ($2 ~ /^[0-9]+$/ && length($2)<=18) v[$1]=$2
+            if ($1=="MonthLastClearTime") {
+                if ($2 ~ /^[1-9][0-9][0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) v[$1]=$2
+            } else if ($1=="DataLimit") {
+                if ($2 ~ /^[0-9]+([.][0-9]+)?(MB|GB|TB)$/ && length($2)<=12) v[$1]=$2
+            } else if ($2 ~ /^[0-9]+$/ && length($2)<=18) v[$1]=$2
         }
         END {
-            if (bad) { print "error",get("code"); exit }
+            if (bad) { if (kind=="live") print "error",get("code"); exit }
             if (!ok) exit
-            if (kind=="month") {
-                if ("CurrentMonthDownload" in v && "CurrentMonthUpload" in v)
-                    print v["CurrentMonthDownload"],v["CurrentMonthUpload"],get("CurrentDayUsed")
-            } else if ("CurrentDownload" in v && "CurrentUpload" in v)
-                print v["CurrentDownload"],v["CurrentUpload"],get("CurrentDownloadRate"),get("CurrentUploadRate")
+            if (kind=="live") {
+                if (!("CurrentDownload" in v && "CurrentUpload" in v)) exit
+                printf "%s %s %s %s", v["CurrentDownload"],v["CurrentUpload"],get("CurrentDownloadRate"),get("CurrentUploadRate")
+                fields="CurrentConnectTime TotalDownload TotalUpload TotalConnectTime"
+            } else if (kind=="month") {
+                fields="CurrentMonthDownload CurrentMonthUpload MonthDuration MonthLastClearTime CurrentDayUsed CurrentDayDuration"
+            } else if (kind=="plan") {
+                fields="SetMonthData DataLimit MonthThreshold StartDay"
+            }
+            n=split(fields,keys," ")
+            for (i=1; i<=n; i++) {
+                k=keys[i]
+                if (k in v) printf " %s=%s", k,v[k]
+            }
         }'
 }
 
@@ -97,8 +110,11 @@ show_counters() {
     read -r bd bu <<< "$since"
     menu=$(awk -v d="$down" -v u="$up" -v rd="$rd" -v ru="$ru" -v src="$source" \
         -v dt="$((now-last_time))" -v pd="$pd" -v pu="$pu" -v bd="$bd" -v bu="$bu" \
-        -v month="$month" 'BEGIN {
+        -v details="$rest $month" 'BEGIN {
             mac=(src!="HiLink")
+            n=split(details,items," ")
+            for (i=1; i<=n; ++i)
+                if (split(items[i],pair,"=")==2) v[pair[1]]=pair[2]
             if (dt>0 && dt<=15) {
                 if (rd=="-") rd=(d-pd)/dt
                 if (ru=="-") ru=(u-pu)/dt
@@ -112,27 +128,77 @@ show_counters() {
             print "Download    " speed(rd) " Mbps | sfimage=arrow.down"
             print "Upload         " speed(ru) " Mbps | sfimage=arrow.up"
             print "---"
-            print (mac ? "Since fallback started" : "This connection")," · ",size(d+u)
-            print "Received " size(d) "   /   Sent " size(u) " | size=12"
+            print (mac ? "Since fallback started" : "This connection") "  ·  " size(d+u) duration("CurrentConnectTime")
+            breakdown(d,u)
             if (mac) {
                 print "The modem did not return traffic counters. | size=12"
                 print "This total includes local network traffic. | size=12"
-            } else if (split(month,a," ")==3) {
-                print "---"
-                if (a[3]!="-") print "Today   ·   " size(a[3])
-                print "Modem month   ·   " size(a[1]+a[2])
+                exit
             }
+            if ("CurrentDayUsed" in v)
+                print "Today  ·  " size(v["CurrentDayUsed"]) duration("CurrentDayDuration")
+            if ("CurrentMonthDownload" in v && "CurrentMonthUpload" in v) {
+                monthUsed=v["CurrentMonthDownload"]+v["CurrentMonthUpload"]
+                print "---"
+                print "Modem month  ·  " size(monthUsed) duration("MonthDuration")
+                breakdown(v["CurrentMonthDownload"],v["CurrentMonthUpload"])
+                allowance(monthUsed)
+                reset=("MonthLastClearTime" in v) ? "Last reset " v["MonthLastClearTime"] : ""
+                if (v["StartDay"]>=1 && v["StartDay"]<=31)
+                    reset=reset (reset!="" ? "  ·  " : "") "Start day " (v["StartDay"]+0)
+                if (reset!="") print reset " | size=12"
+            }
+            if ("TotalDownload" in v && "TotalUpload" in v) {
+                total=v["TotalDownload"]+v["TotalUpload"]
+                # The Huawei dashboard floors the historical total at monthly usage.
+                print "---"
+                print "Modem total  ·  " size(total<monthUsed ? monthUsed : total) duration("TotalConnectTime")
+                if (total>=monthUsed) breakdown(v["TotalDownload"],v["TotalUpload"])
+            }
+        }
+        function breakdown(rx,tx) {
+            print "Received " size(rx) "   /   Sent " size(tx) " | size=12"
+        }
+        function duration(key,   s,days) {
+            if (!(key in v)) return ""
+            s=v[key]+0
+            days=int(s/86400)
+            return "  ·  " (days ? days "d " : "") sprintf("%02d:%02d:%02d",int(s/3600)%24,int(s/60)%60,s%60)
+        }
+        function allowance(used,   raw,unit,limit,pct,threshold,bar,j,status,style) {
+            if ("SetMonthData" in v && v["SetMonthData"]!=1) return
+            raw=v["DataLimit"]
+            if (raw=="") return
+            unit=substr(raw,length(raw)-1)
+            limit=(raw+0)*1024^(unit=="TB" ? 4 : (unit=="GB" ? 3 : 2))
+            if (limit<=0) return
+            pct=100*used/limit
+            for (j=1; j<=10; ++j) bar=bar (pct>=10*j ? "█" : "░")
+            printf "%s  %.1f%% of %s %s | font=Menlo size=12\n",bar,pct,raw+0,unit
+            threshold=v["MonthThreshold"]+0
+            if (used>limit) status=size(used-limit) " over limit"
+            else if (used==limit) status="Limit reached  ·  0 B left"
+            else {
+                status=size(limit-used) " left"
+                if (threshold>0 && threshold<=100)
+                    status=status "  ·  " (pct>=threshold ? threshold "% warning reached" : "Warning at " threshold "%")
+            }
+            if (used>=limit) style=" sfimage=exclamationmark.triangle.fill color=#B42318,#FF928A"
+            else if (threshold>0 && pct>=threshold) style=" sfimage=exclamationmark.triangle color=#995000,#FFCA72"
+            print status " | size=13" style
         }
         function speed(b,   n) {
             if (b=="-") return "…"
             n=b*8/1000000
             return n==0 ? "0" : (n<0.1 ? "<0.1" : sprintf(n<100 ? "%.1f" : "%.0f",n))
         }
+        # Match the 1024-byte units used by the HiLink Statistics page.
         function size(b) {
-            if (b<1000) return sprintf("%.0f B",b)
-            if (b<1000000) return sprintf("%.0f KB",b/1000)
-            if (b<1000000000) return sprintf("%.1f MB",b/1000000)
-            return sprintf("%.2f GB",b/1000000000)
+            if (b<1024) return sprintf("%.0f B",b)
+            if (b<1024^2) return sprintf("%.2f KB",b/1024)
+            if (b<1024^3) return sprintf("%.2f MB",b/1024^2)
+            if (b<1024^4) return sprintf("%.2f GB",b/1024^3)
+            return sprintf("%.2f TB",b/1024^4)
         }')
     previous="$down $up" last_source=$source last_time=$now
 }
@@ -144,8 +210,7 @@ sample() {
     stats=$(counters "$xml" live)
     if [[ "$stats" == error* && "$now" -ge "$next_session" ]]; then
         next_session=$((now+60))
-        guest_session
-        if [ -n "$cookie" ]; then
+        if guest_session && [ -n "$cookie" ]; then
             xml=$(hilink_get monitoring/traffic-statistics) || xml=""
             stats=$(counters "$xml" live)
         fi
@@ -154,6 +219,10 @@ sample() {
         if (( now >= next_month )) || [ "$last_source" != HiLink ]; then
             extra=$(hilink_get monitoring/month_statistics) || extra=""
             monthly=$(counters "$extra" month)
+            if [[ "$monthly" == *" CurrentMonthDownload="* && "$monthly" == *" CurrentMonthUpload="* ]]; then
+                extra=$(hilink_get monitoring/start_date) || extra=""
+                monthly+=$(counters "$extra" plan)
+            fi
             next_month=$((now+30))
         fi
         show_counters "$stats" HiLink "$monthly"
@@ -164,7 +233,7 @@ sample() {
             if [[ "$stats" == error\ [0-9]* ]]; then
                 message="HiLink $stats. Statistics may require a login."
             fi
-            if [ "$MAC_FALLBACK" = 1 ]; then fallback=$(mac_counters); fi
+            if [ "$MAC_FALLBACK" = 1 ]; then fallback=$(mac_counters) || fallback=""; fi
         else
             cookie="" token="" next_session=0
         fi
@@ -175,7 +244,9 @@ sample() {
             printf -v menu 'Huawei · —\n---\n%s' "$message"
         fi
     fi
-    printf '%s%s\n---\n%s\n' "$separator" "$menu" "Open modem  ·  $MODEM_IP | href=$base/ sfimage=safari"
+    printf '%s%s\n---\n%s\n%s\n' "$separator" "$menu" \
+        "Open Statistics | href=$base/html/content.html#statistic sfimage=chart.bar" \
+        "Open modem  ·  $MODEM_IP | href=$base/ sfimage=safari"
 }
 
 # SwiftBar uses a leading separator for each new menu. A manual Terminal
